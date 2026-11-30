@@ -26,6 +26,7 @@ Tumour and mechanistic evidence remains in the database outside the binary norma
 - Biological Outcomes: paired ordinal severity, matched event risks and distinct/arm-linked DMFs kept separate.
 - Publications: all 104 entries, DOI links and contribution counts.
 - Supporting Results: 41 result/evidence tables, including reporting completeness, cohort membership, native outcomes and qualifications.
+- Contribute a Study: structured public GitHub submission form; requests require review before entering the dataset.
 - Ask AI: optional user-supplied Groq key; sends the question and current public result summaries only on submission.
 
 The interface has no repository or bulk dataset download buttons. Public static assets remain publicly accessible. No manuscripts, source PDFs, correspondence or credentials are included in the new release.

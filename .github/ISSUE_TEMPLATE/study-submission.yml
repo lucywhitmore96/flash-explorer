@@ -1,0 +1,116 @@
+name: Contribute a FLASH study
+description: Suggest a full publication or preprint, supply additional parameters, or correct an existing record.
+title: "[Study submission] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for contributing to FLASH RT Explorer. Submissions are public and reviewed before inclusion; submitting this form does not change the audited dataset.
+
+        We include nonhuman in vivo studies with an interpretable conventional comparator, including valid conventional dose–response comparisons. Tumour studies are eligible for the database, but tumour-only outcomes do not enter the normal-tissue sparing analysis. Full publications or full preprints are required; abstracts alone are not eligible. Human studies, insects, zebrafish embryos and in vitro-only experiments are outside scope.
+
+        Give every available parameter. Use **NR** for not reported, **NA** for not applicable, and **unresolved** when attribution is unclear. Keep reported, calculated and estimated values distinct. Include units and source pages, figures or supplementary tables. Please link full reports rather than uploading publisher PDFs.
+  - type: dropdown
+    id: request_type
+    attributes:
+      label: Type of contribution
+      options:
+        - New study
+        - Additional information for an existing study
+        - Correction to an existing record
+    validations:
+      required: true
+  - type: textarea
+    id: citation
+    attributes:
+      label: Publication and full-report links
+      description: Include title, authors, year, DOI or stable identifier, and links to the full report and available supplementary materials. For a correction, include the Explorer study or record ID.
+      placeholder: "Title; authors; year; DOI; full-report URL; supplement URL; existing record IDs if applicable"
+    validations:
+      required: true
+  - type: dropdown
+    id: report_status
+    attributes:
+      label: Report status
+      options:
+        - Published full article
+        - Full preprint
+    validations:
+      required: true
+  - type: textarea
+    id: related_reports
+    attributes:
+      label: Related publications, preprints and shared cohorts
+      description: List all versions of this report and any papers that reuse animals, controls or dose–response curves. Say “none known” if appropriate; this prevents double counting.
+    validations:
+      required: true
+  - type: textarea
+    id: biology
+    attributes:
+      label: Animals and experimental context
+      description: Report species, strain, sex, age, sample size per group, tissue/organ, tumour model if applicable, anaesthesia, oxygen conditions, field geometry/area, irradiated volume/depth and relevant interventions. Describe male and female groups separately when results are reported separately.
+      placeholder: "One clearly identified group per paragraph. Mark unavailable fields NR and inapplicable fields NA."
+    validations:
+      required: true
+  - type: textarea
+    id: comparator
+    attributes:
+      label: Conventional comparator
+      description: Identify the comparator for each experimental setting, including beam type, energy, dose, schedule, mean dose rate, pulse details if available, and group sizes. If comparison uses a conventional dose–response curve, specify that curve and its endpoint. FLASH and CONV beam types may differ; state both.
+    validations:
+      required: true
+  - type: textarea
+    id: doses_schedules
+    attributes:
+      label: Dose settings and schedules
+      description: List each investigated dose with a reported outcome. Include total dose (Gy), dose per fraction (Gy), number of fractions, single exposure versus intra-day split versus multi-day delivery, split/inter-fraction timing, any mixed FLASH/CONV components and any previous irradiation. Do not label split doses as single exposures.
+    validations:
+      required: true
+  - type: textarea
+    id: delivery
+    attributes:
+      label: Beam and temporal delivery parameters
+      description: For each setting, provide beam type, energy (MeV), machine, delivery mode, average dose rate (Gy/s) and its definition, dose per pulse (Gy), pulse width (µs), repetition frequency (Hz), pulse count, irradiation time (s) and intrapulse dose rate (Gy/s). For scanned beams, include spot/field rate definitions, spot count, dwell time, scanning/repainting timing and other available beam parameters. Record values separately for FLASH and CONV.
+      placeholder: "Use a table or clearly named settings. Distinguish reported, calculated and estimated values; do not infer dose per pulse solely from the total dose unless a single pulse is established."
+    validations:
+      required: true
+  - type: textarea
+    id: outcomes
+    attributes:
+      label: Outcomes for each dose and setting
+      description: Identify tissue, endpoint, observation time and group-specific result for each setting. Report less injury, no observed difference, worse injury or not investigated as applicable. Preserve functional and structural endpoints, tumour response and mixed results. Note transient timing differences separately from reduced injury severity. Do not label every dose as sparing from a single curve-level result.
+      placeholder: "Setting | tissue | endpoint | time | FLASH result | CONV result | comparison and uncertainty | source location"
+    validations:
+      required: true
+  - type: textarea
+    id: magnitude
+    attributes:
+      label: Quantitative biological outcomes
+      description: Include native grades/distributions and group means, animal event counts with denominators, dose–response/isoeffect estimates, DMFs with their ratio convention, uncertainty and assessment time wherever available. Keep mean grades, event risks and DMF separate. State NR if unavailable, and identify shared controls or survivor-only assessments.
+    validations:
+      required: true
+  - type: textarea
+    id: provenance
+    attributes:
+      label: Source locations, calculations and remaining uncertainties
+      description: Give page/figure/table/supplement references for the supplied values. For derived parameters, include input values, formula, units and assumptions. Identify ambiguous values, estimates, attribution limits and any other available parameters not covered above.
+    validations:
+      required: true
+  - type: input
+    id: contributor
+    attributes:
+      label: Contributor name and affiliation (optional)
+      description: We can follow up through this GitHub issue. An email address is not required.
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Submission checks
+      options:
+        - label: I have linked a full article or full preprint and described the conventional comparator.
+          required: true
+        - label: I have identified known duplicate reports or shared cohorts and distinguished missing values from zero.
+          required: true
+        - label: I understand that this submission is public and requires review before inclusion in the dataset.
+          required: true

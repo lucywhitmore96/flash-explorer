@@ -3,12 +3,13 @@ import { LayoutDashboard, Table, ScatterChart, BarChart2, Search, BrainCircuit, 
 import { useAuditedData } from './hooks/useAuditedData'
 import { Overview, Records, Physics, Subgroups, Models, Thresholds, Biology, Publications, SupportingResults } from './components/AuditedExplorer'
 import AIAssistant from './components/AIAssistant'
+import ContributeStudy, { STUDY_FORM_URL } from './components/ContributeStudy'
 
 const tabs = [
   ['overview', 'Overview', LayoutDashboard], ['records', 'Data Explorer', Table], ['physics', 'Physics Plots', ScatterChart],
   ['subgroups', 'Subgroups', BarChart2], ['models', 'Prediction Models', BrainCircuit], ['thresholds', 'Thresholds & Dose', SlidersHorizontal],
   ['biology', 'Biological Outcomes', Activity], ['query', 'Query Builder', Search], ['publications', 'Publications', BookOpen],
-  ['support', 'Supporting Results', List], ['ai', 'Ask AI', MessageCircle],
+  ['support', 'Supporting Results', List], ['ai', 'Ask AI', MessageCircle], ['contribute', 'Contribute a Study', BookOpen],
 ]
 export default function App() {
   const [tab, setTab] = useState('overview')
@@ -33,8 +34,9 @@ export default function App() {
         {tab === 'publications' && <Publications data={data} />}
         {tab === 'support' && <SupportingResults data={data} />}
         {tab === 'ai' && <AIAssistant data={data} />}
+        {tab === 'contribute' && <ContributeStudy />}
       </>}
     </main>
-    <footer className="border-t border-slate-200 bg-white mt-10"><div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-sm text-slate-500"><p>FLASH radiotherapy evidence map · Literature through October 2026</p><p className="mt-1">Experimental associations and candidate rules support research design; they do not establish clinical treatment limits.</p></div></footer>
+    <footer className="border-t border-slate-200 bg-white mt-10"><div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-sm text-slate-500"><p>FLASH radiotherapy evidence map · Literature through October 2026</p><p className="mt-1">Experimental associations and candidate rules support research design; they do not establish clinical treatment limits.</p><p className="mt-3"><a className="text-flash-700 font-semibold hover:underline" href={STUDY_FORM_URL} target="_blank" rel="noreferrer">Contribute a study or suggest a correction</a><span> · Public GitHub form; reviewed before inclusion.</span></p></div></footer>
   </div>
 }

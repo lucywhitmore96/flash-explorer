@@ -1,62 +1,17 @@
-import mlFinal from '../data/mlFinal.json'
 import React, { useState, useRef, useEffect, useMemo } from 'react'
 import { Send, Bot, User, Key, ExternalLink, Loader2, Trash2, AlertCircle } from 'lucide-react'
-import { summarise, pct, isTumourArm, groupTissue } from '../utils/dataUtils'
 
 const STORAGE_KEY = 'flash_explorer_groq_key'
 const MODEL = 'llama-3.3-70b-versatile'
 
-function buildContext(rows, stats) {
-  const nonTumour = rows.filter(r => !isTumourArm(r))
-  const evaluable = nonTumour.filter(r => r.nts !== null)
-
-  const byParticle = Object.entries(stats.byParticle)
-    .map(([p, v]) => `  - ${p}: ${v.yes}/${v.total} (${pct(v.yes, v.total)}%) NTS`)
-    .join('\n')
-
-  const byTissueGroup = {}
-  for (const r of evaluable) {
-    const g = groupTissue(r.tissue_class)
-    if (!byTissueGroup[g]) byTissueGroup[g] = { yes: 0, total: 0 }
-    byTissueGroup[g].total++
-    if (r.nts) byTissueGroup[g].yes++
-  }
-  const byTissueStr = Object.entries(byTissueGroup)
-    .filter(([, v]) => v.total >= 3)
-    .sort((a, b) => b[1].total - a[1].total)
-    .map(([g, v]) => `  - ${g}: ${v.yes}/${v.total} (${pct(v.yes, v.total)}%) NTS`)
-    .join('\n')
-
-  const drWithData = evaluable.filter(r => r.flash_avg_dose_rate_Gy_s)
-  const dppWithData = evaluable.filter(r => r.flash_dose_per_pulse_Gy)
-  const drMed = drWithData.map(r => r.flash_avg_dose_rate_Gy_s).sort((a,b) => a-b)
-  const median = arr => arr.length ? arr[Math.floor(arr.length/2)] : null
-
-  const papers = new Set(rows.map(r => r.citation_title).filter(Boolean))
-  const years = rows.map(r => r.year).filter(Boolean)
-  const yearRange = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : 'unknown'
-
-  return `You are an expert scientific assistant for the FLASH RT Explorer — an interactive database of in-vivo FLASH radiotherapy research.
-
-## DATABASE SUMMARY
-- Total experimental arms: ${rows.length} from ${papers.size} publications (${yearRange})
-- Evaluable non-tumour arms (direct FLASH vs conventional comparison): ${evaluable.length}
-- FLASH normal-tissue sparing (NTS) rate: ${pct(stats.ntsYes.length, evaluable.length)}% (${stats.ntsYes.length}/${evaluable.length})
-- Dose rates available: n=${drWithData.length}, median ${median(drMed)?.toFixed(0)} Gy/s
-- Dose per pulse available: n=${dppWithData.length}
-
-## NTS RATE BY PARTICLE TYPE
-${byParticle}
-
-## NTS RATE BY TISSUE GROUP
-${byTissueStr}
-
-## SOURCE ANALYSIS TABLES
-Source: ${mlFinal.version}. Each table has its own cohort; do not conflate the cleaned ML input with the primary evaluable cohort.
-${JSON.stringify(Object.fromEntries(Object.entries(mlFinal).filter(([key]) => key !== 'sources')))}
-LOPO means leave-one-publication-out validation. Arm-level cross-validation can share publications across folds. Apparent thresholds are descriptive optima, not clinical cutoffs. DMF counts refer to entries in the supplied summary, not necessarily unique arms.
-
-Answer questions concisely and scientifically. Cite specific numbers from the database. If asked about something not in the database, say so clearly. Use markdown formatting.`
+function buildContext(data) {
+  const results = Object.fromEntries(['models', 'increments', 'thresholds', 'dose_rules', 'brain', 'dmf_sensitivity', 'timing', 'proton_models'].map(key => [key, data.results[key].rows.filter(r => !r.family || r.family === 'Primary matched')]))
+  return `You are the research assistant for FLASH RT Explorer. Use only the supplied audited results; do not invent source values or references.
+  Release: ${data.manifest.version}. Coverage: ${data.manifest.coverage}.
+  Counts: ${JSON.stringify(data.manifest.counts)}.
+  Definitions: ${JSON.stringify(data.manifest.definitions)}.
+  Results: ${JSON.stringify(results)}.
+  Models use LOPO publication/shared-cohort groups, fixed L2 logistic regression, training-only preprocessing, and publication-group bootstrap intervals. Threshold rules use five-fold grouped validation with cutoffs selected only on training data. Full-cohort cutoffs are descriptive; held-out performance comes from training-fold cutoffs. Cohorts differ between parameters. AUROC is probability ranking, not accuracy; balanced accuracy averages sensitivity and specificity. Observed sparing percentages are neither measure. A pooled positive means any linked endpoint spared. Do not call records independent animals. No universal safe/minimum dose or dose-rate claims. Do not use outdated September results. If asked for a record-level fact not included here, direct the user to Data Explorer rather than guessing. Distinct DMF estimates and repeated arm links are different counts. Keep severity, event risk and DMF separate.`
 }
 
 const EXAMPLE_QUESTIONS = [
@@ -68,7 +23,7 @@ const EXAMPLE_QUESTIONS = [
   'What is the evidence for a dose per pulse threshold?',
 ]
 
-export default function AIAssistant({ rows }) {
+export default function AIAssistant({ data }) {
   const [apiKey, setApiKey] = useState(() => localStorage.getItem(STORAGE_KEY) || '')
   const [keyInput, setKeyInput] = useState('')
   const [messages, setMessages] = useState([])
@@ -77,8 +32,7 @@ export default function AIAssistant({ rows }) {
   const [error, setError] = useState(null)
   const bottomRef = useRef(null)
 
-  const stats = useMemo(() => summarise(rows), [rows])
-  const systemContext = useMemo(() => buildContext(rows, stats), [rows, stats])
+  const systemContext = useMemo(() => buildContext(data), [data])
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -179,7 +133,7 @@ export default function AIAssistant({ rows }) {
             <div>
               <p className="font-semibold text-slate-800">Enter your Groq API key</p>
               <p className="text-xs text-slate-500 mt-0.5">
-                Groq is <strong>completely free</strong> — no credit card required.
+                Questions and a summary of these public results are sent to Groq only when you submit a question. Your key is stored in this browser.
                 Get your key at{' '}
                 <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer"
                   className="text-indigo-600 hover:underline inline-flex items-center gap-0.5">

@@ -6,9 +6,33 @@
   body {
     @apply bg-slate-50 text-slate-800 antialiased;
   }
+  button:disabled { @apply opacity-40 cursor-not-allowed; }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { @apply outline-2 outline-offset-2 outline-flash-600; }
+  summary { @apply cursor-pointer font-semibold; }
 }
 
 @layer components {
+  .hero { @apply bg-slate-900 text-white rounded-2xl p-7 sm:p-9; }
+  .hero .eyebrow { @apply text-teal-300 text-sm font-semibold uppercase tracking-widest mb-3; }
+  .hero h2 { @apply text-3xl sm:text-4xl font-bold tracking-tight leading-tight; }
+  .hero h2 span { @apply text-teal-200; }
+  .hero p { @apply mt-4 text-slate-300 max-w-3xl leading-relaxed; }
+  .control { @apply inline-flex flex-col gap-1.5 min-w-0; }
+  .control > span { @apply text-sm text-slate-600 font-medium; }
+  .control select, .control input { @apply border border-slate-300 rounded-lg px-3 py-2.5 bg-white text-sm text-slate-800 max-w-full; }
+  .control select { max-width: min(100%, 28rem); }
+  .control input { width: 11rem; }
+  .filter-grid { @apply grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 mt-4; }
+  .search-input { @apply border border-slate-300 rounded-lg px-3 py-2.5 text-sm w-full sm:w-96; }
+  .research-table { @apply w-full text-sm text-left bg-white; }
+  .research-table th { @apply px-3 py-3 bg-slate-100 text-slate-600 font-semibold align-bottom border-b border-slate-200; }
+  .research-table td { @apply px-3 py-3 border-b border-slate-100 align-top; min-width: 4rem; max-width: 26rem; overflow-wrap: anywhere; }
+  .research-table tr:last-child td { @apply border-b-0; }
+  .detail-button { @apply rounded-md border border-slate-300 w-7 h-7 text-flash-700 text-lg font-semibold hover:bg-flash-50; }
+  .details-grid { @apply grid sm:grid-cols-2 lg:grid-cols-3 gap-4 p-2; }
+  .details-grid dt { @apply text-xs text-slate-500 font-semibold mb-1; }
+  .details-grid dd { @apply text-sm text-slate-800 leading-relaxed; overflow-wrap: anywhere; }
+  .chart-tooltip { @apply bg-white rounded-lg border border-slate-200 shadow-lg p-3 text-sm max-w-xs; }
   .card {
     @apply bg-white rounded-xl shadow-sm border border-slate-200 p-5;
   }

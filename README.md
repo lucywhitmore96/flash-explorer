@@ -1,69 +1,58 @@
 # FLASH RT Explorer
 
-Interactive browser-based database explorer for the **in-vivo FLASH radiotherapy living literature review**.
+[Live website](https://lucywhitmore96.github.io/flash-explorer/)
 
-🔗 **Live app:** https://lucywhitmore96.github.io/flash-explorer/
+Interactive evidence map for nonhuman in vivo FLASH radiotherapy. The current release uses the audited 25 November 2026 results, with literature coverage through October 2026.
 
-## Features
+## Current data
 
-| Tab | Description |
-|-----|-------------|
-| **Overview** | Summary stats — total arms, publications, NTS rate, particle breakdown, publications over time |
-| **Data Explorer** | Full searchable/filterable table of all 466 experimental arms from 80 publications |
-| **Physics Plots** | Interactive scatter plot of any two physics parameters (dose rate, DPP, dose, PRF, …), coloured by NTS outcome, with threshold reference lines |
-| **Subgroups** | FLASH NTS rate broken down by particle, tissue group, species, fractionation, and oxygen condition |
-| **Query Builder** | Build a custom subgroup query by combining any filters; shows NTS rate + 95% Wilson CI + matching paper list |
+| Unit | Count | Meaning |
+|---|---:|---|
+| Catalogued publications | 104 | Includes excluded and linked secondary reports |
+| Active comparative records | 824 | 101 publications; records can describe multiple outcomes from shared animals |
+| Binary endpoint comparisons | 510 | 79 publications; 312 report normal-tissue sparing |
+| Pooled irradiation conditions | 383 | 79 publications; 254 have at least one sparing endpoint, including 44 mixed-outcome conditions |
+| Archived records | 41 | Exclusion reasons retained; never counted as negative outcomes |
 
-## Dataset
+Tumour and mechanistic evidence remains in the database outside the binary normal-tissue analysis. Source values, derivation notes, comparator parameters, sex, schedule and timing are retained. Missing values remain missing. Publication/shared-cohort groups remain distinct from individual records.
 
-The visitor interface has no GitHub repository link or dataset/source-table download links. All interactive views remain available. This is a presentation choice, not access control: the public repository and static data assets remain accessible independently of the interface.
+## Views
 
-The database (`public/data/ml-final-2026-09-11/literature.csv`) was compiled as part of:
+- Overview and subgroups: switch between separate endpoints and pooled conditions.
+- Data Explorer and Query Builder: search all active or archived records; expand any row for all fields and provenance.
+- Physics Plots: actual parameter values on linear or logarithmic axes, with biological and delivery filters.
+- Prediction Models: current electron context and delivery models, paired increments, specified sensitivities and exploratory proton models.
+- Thresholds & Dose: grouped-validation delivery rules, tissue-specific dose rules, and observed dose ranges.
+- Biological Outcomes: paired ordinal severity, matched event risks and distinct/arm-linked DMFs kept separate.
+- Publications: all 104 entries, DOI links and contribution counts.
+- Supporting Results: 41 result/evidence tables, including reporting completeness, cohort membership, native outcomes and qualifications.
+- Ask AI: optional user-supplied Groq key; sends the question and current public result summaries only on submission.
 
-> Whitmore et al. (2026) — *Machine learning analysis of in-vivo FLASH radiotherapy: predictors of normal-tissue sparing* (manuscript in preparation)
+The interface has no repository or bulk dataset download buttons. Public static assets remain publicly accessible. No manuscripts, source PDFs, correspondence or credentials are included in the new release.
 
-Each row is one experimental arm from a published in-vivo FLASH RT paper. Key fields:
-
-- **Physics:** `flash_avg_dose_rate_Gy_s`, `flash_dose_per_pulse_Gy`, `total_dose_Gy`, `flash_prf_Hz`, `flash_pulse_width_us`, `flash_irradiation_time_s`
-- **Biology:** `species`, `tissue_class`, `particle_group`, `oxygen_condition`
-- **Outcome:** `target_normal_tissue_sparing_binary` (1 = FLASH sparing observed, 0 = not observed)
-
-## Running locally
+## Run and verify
 
 ```bash
-npm install
+npm ci
+npm test
+npm run build
 npm run dev
 ```
 
-Then open http://localhost:5173/flash-explorer/
+Local URL: `http://localhost:5173/flash-explorer/`.
 
-## Deploying to GitHub Pages
+## Reproduce the data export
 
-1. Push this folder to a GitHub repository named `flash-explorer`
-2. In `vite.config.js`, confirm `base: '/flash-explorer/'` matches your repo name
-3. Run:
-   ```bash
-   npm run deploy
-   ```
-   This builds and pushes to the `gh-pages` branch automatically.
+```bash
+python3 scripts/import_audited.py /path/to/FLASH_ML_1fx_paper
+```
 
-Or enable the included GitHub Actions workflow (`.github/workflows/deploy.yml`) for automatic deployment on every push to `main`.
+The importer reads the final QC package and the corrected assessment-window audit without modifying either. It exports `public/data/audited-2026-11-25/database.json`, `results.json` and `manifest.json`. The manifest records source hashes and row counts. Local workstation paths and internal review-status fields are removed from the public export; scientific values and source locations are retained.
 
-## Updating the dataset
+The website displays saved model results. It does not retrain models or reinterpret missing outcomes in the browser. Full-cohort cutoff estimates are labelled separately from held-out performance. The original September release remains unchanged under `public/data/ml-final-2026-09-11/` and remains covered by regression tests.
 
-Run `python scripts/import_ml_final.py /path/to/ML_FINAL/FINAL_FINAL` to export the reviewed September 11 sources, then run `npm test` and `npm run build`. The import excludes empty formatted workbook rows and verifies 466 literature arms, 80 normalized publication titles, 326 evaluable non-tumour arms (221 YES), and 331 cleaned ML input rows. Source workbooks remain unchanged; source hashes are recorded in `src/data/mlFinal.json`.
+## Deployment
 
-The September 30 `NEW_VERSION` workbooks contain an additional study under review (81 titles) and are not the dataset used by this release.
+Push reviewed changes to `main`. The included GitHub Actions workflow installs dependencies, builds, runs tests and publishes `dist/` to `gh-pages`. `vite.config.js` retains the `/flash-explorer/` base path.
 
-## Tech stack
-
-- [React 18](https://react.dev/) + [Vite](https://vitejs.dev/)
-- [Tailwind CSS](https://tailwindcss.com/)
-- [Recharts](https://recharts.org/)
-- [PapaParse](https://www.papaparse.com/) (CSV parsing)
-- [Lucide React](https://lucide.dev/) (icons)
-- Deployed via [gh-pages](https://github.com/tschaub/gh-pages)
-
-## September 2026 update
-
-See [UPDATE_REVIEW.md](UPDATE_REVIEW.md) for source versions, validation, review and rollback instructions. The cleaned ML input is provided separately from the full literature dataset.
+See [RELEASE_2026_11_30.md](RELEASE_2026_11_30.md) for this release's checks and provenance. [UPDATE_REVIEW.md](UPDATE_REVIEW.md) describes the preserved September release.

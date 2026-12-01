@@ -26,7 +26,7 @@ Tumour and mechanistic evidence remains in the database outside the binary norma
 - Biological Outcomes: paired ordinal severity, matched event risks and distinct/arm-linked DMFs kept separate.
 - Publications: all 104 entries, DOI links and contribution counts.
 - Supporting Results: 41 result/evidence tables, including reporting completeness, cohort membership, native outcomes and qualifications.
-- Contribute a Study: structured public GitHub submission form; requests require review before entering the dataset.
+- Contribute a Study: a guided on-site form with short fields, dropdowns, repeatable treatment groups and endpoint rows, optional beam details, local draft save/import/export, and a generated submission preview. Report-only referrals are allowed. GitHub remains the public review queue and requires an account; no submission alters the dataset automatically.
 - Ask AI: optional user-supplied Groq key; sends the question and current public result summaries only on submission.
 
 The interface has no repository or bulk dataset download buttons. Public static assets remain publicly accessible. No manuscripts, source PDFs, correspondence or credentials are included in the new release.
@@ -57,3 +57,9 @@ The website displays saved model results. It does not retrain models or reinterp
 Push reviewed changes to `main`. The included GitHub Actions workflow installs dependencies, builds, runs tests and publishes `dist/` to `gh-pages`. `vite.config.js` retains the `/flash-explorer/` base path.
 
 See [RELEASE_2026_11_30.md](RELEASE_2026_11_30.md) for this release's checks and provenance. [UPDATE_REVIEW.md](UPDATE_REVIEW.md) describes the preserved September release.
+
+### Contribution form
+
+Link directly to `https://lucywhitmore96.github.io/flash-explorer/#contribute`. The form stores its draft in this browser under `flash-study-contribution-v1`; JSON export/import supports resuming elsewhere. Values are kept as supplied, including zero, ranges, NR and unresolved entries. Duplicating a treatment group copies its settings but clears outcomes to prevent carrying a result into a different dose.
+
+Short submissions open a prefilled GitHub issue. Longer submissions use a copy-and-paste handoff, avoiding truncated URL contents. The user reviews and posts the issue on GitHub; the app has no automatic submission endpoint or access token. Downloading a draft or submission does not send it.

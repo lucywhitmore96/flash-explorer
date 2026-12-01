@@ -5,6 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        Prefer short fields and dropdowns? Use the [guided study form](https://lucywhitmore96.github.io/flash-explorer/#contribute), with repeatable treatment groups, draft saving and a generated submission.
+
         Thank you for contributing to FLASH RT Explorer. Submissions are public and reviewed before inclusion; submitting this form does not change the audited dataset.
 
         We include nonhuman in vivo studies with an interpretable conventional comparator, including valid conventional dose–response comparisons. Tumour studies are eligible for the database, but tumour-only outcomes do not enter the normal-tissue sparing analysis. Full publications or full preprints are required; abstracts alone are not eligible. Human studies, insects, zebrafish embryos and in vitro-only experiments are outside scope.
